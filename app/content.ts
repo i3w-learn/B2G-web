@@ -5,9 +5,6 @@ export const site = {
   title: "B2G | Technology for government classrooms and field teams",
   description:
     "B2G is how i3w.ai works with government: VR lessons, learning tools, nutrition tracking, and WhatsApp support for the people who use them.",
-  // Placeholder. Replace with the address you want people to write to.
-  email: "hello@example.com",
-  contactLabel: "Talk to us",
 };
 
 export const hero = {
@@ -69,7 +66,8 @@ export const day = [
 
 export const projects = {
   // `need` is the request that started the project. It is shown in chapter 1.
-  // `theme` picks the strip colour: theme-night, theme-sun, theme-peach or theme-white.
+  // `theme` picks the card colour: theme-night, theme-sun, theme-peach or theme-white.
+  // `art` picks the card's moving picture: headset, words, growth or chat.
   items: [
     {
       name: "Anganwadi VR",
@@ -82,6 +80,7 @@ export const projects = {
         "Lessons are loaded on the headset",
       ],
       theme: "theme-night",
+      art: "headset",
     },
     {
       name: "German AI",
@@ -94,6 +93,7 @@ export const projects = {
         "Teachers create logins for their own classes",
       ],
       theme: "theme-sun",
+      art: "words",
     },
     {
       name: "Poshan AI",
@@ -106,6 +106,7 @@ export const projects = {
         "Flags the children who need attention",
       ],
       theme: "theme-peach",
+      art: "growth",
     },
     {
       name: "WhatsApp Support",
@@ -118,42 +119,49 @@ export const projects = {
         "Works in the user's own language",
       ],
       theme: "theme-white",
+      art: "chat",
     },
   ],
-};
+} as const;
 
 export const statement = ["Built for government.", "Used in the field."];
 
 export const support = {
+  // `icon` picks the round icon for the step: message, questions, ticket, fix or done.
   steps: [
     {
       name: "A field worker sends a WhatsApp message",
+      icon: "message",
       body: "Any message to the support number starts the flow. There is no app to install and no form to find.",
     },
     {
       name: "The bot asks a few short questions",
+      icon: "questions",
       body: "Language, product, name, centre, and the type of problem. They can add photos or video, then tap Done.",
     },
     {
       name: "A ticket is created",
+      icon: "ticket",
       body: "The ticket gets a number and appears on the admin dashboard right away. The worker gets a confirmation on WhatsApp.",
     },
     {
       name: "The admin fixes the problem",
+      icon: "fix",
       body: "The admin opens the ticket, sees the whole chat with its photos, marks it in progress, and writes the answer.",
     },
     {
       name: "The answer reaches their phone",
+      icon: "done",
       body: "The fix goes back on WhatsApp in the worker's language. The ticket closes only when the message is delivered.",
     },
   ],
-};
+} as const;
 
-// The example chat beside the support steps. `step` ties each message to a
-// step above, so it appears when that step is reached. The chat is made up.
+// The example chat on the phone. `step` ties each message to a step above, so
+// it is sent when that step is reached. "worker" messages are typed and sent
+// from this phone, "bot" messages are our replies. The chat is made up.
 export const supportChat = {
   title: "B2G Support",
-  caption: "Example chat",
   messages: [
     { step: 1, from: "worker", text: "Hello, the headset in our centre will not start." },
     { step: 2, from: "bot", text: "Sorry to hear that. Which product is this about?" },
@@ -161,7 +169,7 @@ export const supportChat = {
     { step: 2, from: "worker", text: "The screen stays black.", photo: true },
     { step: 3, from: "bot", text: "Thank you. Ticket TKT-0042 is created. We are on it." },
     { step: 4, from: "note", text: "Admin marked the ticket In progress" },
-    { step: 5, from: "bot", text: "Fixed: hold the power button for 10 seconds to restart it. Reply here if it happens again.", meta: "Delivered" },
+    { step: 5, from: "bot", text: "Fixed: hold the power button for 10 seconds to restart it. Reply here if it happens again." },
     { step: 5, from: "note", text: "Ticket closed" },
   ],
 } as const;

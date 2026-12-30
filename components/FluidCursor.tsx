@@ -49,6 +49,8 @@ const AMBIENT_COLORS: Rgb[] = [
   [0.55, 0.34, 1.0],
 ];
 const WHITE: Rgb = [1, 1, 1];
+/** On the dark sections the white trail is turned down a little. */
+const DARK_THEMES = new Set(["night", "whats"]);
 /** White cannot be seen on the near-white sections, so they get a soft yellow. */
 const PALE_THEMES = new Set(["cream", "white", "butter"]);
 const PALE_TRAIL: Rgb = [1.0, 0.8, 0.22];
@@ -510,7 +512,7 @@ export default function FluidCursor() {
       const theme = document.documentElement.dataset.theme ?? "";
       const pale = PALE_THEMES.has(theme);
       const base = pale ? PALE_TRAIL : WHITE;
-      const strength = pale ? 0.16 : theme === "night" ? 0.13 : 0.2;
+      const strength = pale ? 0.16 : DARK_THEMES.has(theme) ? 0.13 : 0.2;
       return [base[0] * strength, base[1] * strength, base[2] * strength];
     };
 

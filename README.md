@@ -16,7 +16,7 @@ npm run build    # production build
 
 | File | What it holds |
 |---|---|
-| `app/content.ts` | Every word on the site. Edit projects, flow steps and the contact email here |
+| `app/content.ts` | Every word on the site. Edit projects, flow steps and the example chat here |
 | `app/page.tsx` | The sections, in order |
 | `app/globals.css` | Colours and the few custom styles |
 | `components/Hero.tsx` | The pinned sky: day, dusk and night, clouds, hill |

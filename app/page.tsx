@@ -1,13 +1,14 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import FluidCursor from "@/components/FluidCursor";
 import Hero from "@/components/Hero";
 import Parallax from "@/components/Parallax";
+import ProjectCard from "@/components/ProjectCard";
 import ScrollText from "@/components/ScrollText";
 import SequenceReveal from "@/components/SequenceReveal";
 import SmoothScroll from "@/components/SmoothScroll";
 import SpringyWord from "@/components/SpringyWord";
 import StoryProgress from "@/components/StoryProgress";
-import SupportChat from "@/components/SupportChat";
+import SupportScene from "@/components/SupportScene";
 import {
   closing,
   day,
@@ -19,62 +20,6 @@ import {
   support,
   supportChat,
 } from "./content";
-
-const contactLink = `mailto:${site.email}`;
-
-type Project = (typeof projects.items)[number];
-
-/**
- * One project as a full-width strip. On wide screens each strip sticks near
- * the top of the screen and the next one slides up over it, so the title bars
- * pile up like the tabs of folders.
- */
-function ProjectStrip({ project, index }: { project: Project; index: number }) {
-  return (
-    <article
-      className={`project-strip ${project.theme} rounded-t-[2rem] md:sticky md:rounded-t-[2.5rem]`}
-      style={{ "--i": index } as CSSProperties}
-    >
-      {/* Extra room on the right keeps the label clear of the fixed button. */}
-      <header className="flex h-[var(--strip-bar)] items-center justify-between gap-6 px-5 md:pr-52 md:pl-10">
-        <h3 className="display text-[clamp(2.25rem,4.6vw,4rem)] whitespace-nowrap">
-          {project.name}
-        </h3>
-        <p className="hidden text-lg font-semibold sm:block">
-          {project.audience}
-        </p>
-      </header>
-      <div className="overflow-x-clip border-t-2 border-fg/20">
-        {/* The details slide in from the right as the strip arrives. */}
-        <Parallax
-          desktopOnly
-          from={{ x: 220 }}
-          to={{ x: 0 }}
-          start="top 95%"
-          end="top 35%"
-          className="grid gap-8 px-5 pt-8 pb-12 md:grid-cols-[6fr_5fr] md:gap-16 md:px-10 md:pt-14 md:pb-16"
-        >
-          <div>
-            <p className="font-semibold sm:hidden">{project.audience}</p>
-            <p className="mt-3 max-w-[20ch] text-[clamp(1.6rem,3.3vw,3.25rem)] leading-[1.12] font-semibold sm:mt-0">
-              {project.body}
-            </p>
-          </div>
-          <ul className="self-start border-t-2 border-fg/20 text-lg md:text-xl">
-            {project.points.map((point) => (
-              <li
-                key={point}
-                className="border-b-2 border-fg/20 py-3.5 font-medium md:py-5"
-              >
-                {point}
-              </li>
-            ))}
-          </ul>
-        </Parallax>
-      </div>
-    </article>
-  );
-}
 
 function TriggerLabel({ children }: { children: string }) {
   return (
@@ -128,14 +73,6 @@ export default function Home() {
       <SmoothScroll />
       <FluidCursor />
       <StoryProgress chapters={story.chapters} />
-
-      {/* On phones this button scrolls away with the hero, so it never covers text. */}
-      <a
-        href={contactLink}
-        className="btn absolute top-4 right-5 z-30 md:fixed md:top-6 md:right-10"
-      >
-        {site.contactLabel}
-      </a>
 
       <main id="top">
         <Hero
@@ -221,19 +158,22 @@ export default function Home() {
           </SequenceReveal>
         </section>
 
-        {/* Chapter 2: the projects, as full-width strips that pile up as you scroll */}
+        {/* Chapter 2: the projects, as compact cards that pile up as you scroll */}
         <section
           id="chapter-2"
           data-section-theme="cream"
-          className="hill-top theme-cream pt-16 pb-[calc(8vw+2rem)] md:pt-24"
+          className="hill-top theme-cream px-5 pt-16 pb-[calc(8vw+4rem)] md:px-10 md:pt-24"
         >
-          <div className="px-5 pb-14 md:px-10 md:pb-24">
-            <ChapterHeading index={1} />
-          </div>
-          <div id="projects">
+          <ChapterHeading index={1} />
+          <div
+            id="projects"
+            className="mx-auto mt-14 max-w-[66rem] scroll-mt-24 md:mt-20"
+          >
             {projects.items.map((project, i) => (
-              <ProjectStrip key={project.name} project={project} index={i} />
+              <ProjectCard key={project.name} project={project} index={i} />
             ))}
+            {/* Empty space that lets the finished pile rest for a moment. */}
+            <div aria-hidden className="hidden h-[30svh] lg:block" />
           </div>
         </section>
 
@@ -291,58 +231,22 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Chapter 4: the support flow, with an example chat that fills in beside it */}
+        {/* Chapter 4: the support flow, on a phone that stays still while you scroll */}
         <section
           id="chapter-4"
-          data-section-theme="butter"
-          className="hill-top theme-butter px-5 pt-16 pb-[calc(8vw+7rem)] md:px-10 md:pt-24 md:pb-[calc(8vw+11rem)]"
+          data-section-theme="whats"
+          className="hill-top theme-whats pt-16 pb-[calc(8vw+3rem)] md:pt-24"
         >
-          <ChapterHeading index={3} />
-          <div
-            id="support"
-            className="mt-14 grid scroll-mt-24 gap-14 md:mt-24 md:grid-cols-[4fr_6fr] md:gap-16"
-          >
-            <div className="md:sticky md:top-24 md:self-start">
-              <SupportChat
-                title={supportChat.title}
-                caption={supportChat.caption}
-                messages={supportChat.messages}
-              />
-            </div>
-            <SequenceReveal mode="column">
-              {support.steps.map((step, i) => (
-                <li
-                  key={step.name}
-                  id={`support-step-${i + 1}`}
-                  data-step
-                  className="relative border-t-2 border-fg/20 py-8 md:py-14"
-                >
-                  <span
-                    data-step-bar
-                    className="absolute inset-x-0 -top-0.5 h-0.5 origin-left bg-fg"
-                  />
-                  <div data-step-body className="flex gap-6 md:gap-10">
-                    <span className="display w-[1.2ch] shrink-0 text-6xl text-accent md:text-7xl">
-                      {i + 1}
-                    </span>
-                    <div>
-                      {i === 0 && (
-                        <TriggerLabel>
-                          {story.chapters[3].triggerLabel}
-                        </TriggerLabel>
-                      )}
-                      <h3 className="text-2xl leading-tight font-bold md:text-3xl">
-                        {step.name}
-                      </h3>
-                      <p className="mt-3 max-w-[32rem] text-lg leading-relaxed">
-                        {step.body}
-                      </p>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </SequenceReveal>
+          <div aria-hidden className="whats-backdrop" />
+          <div className="relative px-5 pb-12 md:px-10 md:pb-20">
+            <ChapterHeading index={3} />
           </div>
+          <SupportScene
+            title={supportChat.title}
+            steps={support.steps}
+            messages={supportChat.messages}
+            triggerLabel={story.chapters[3].triggerLabel}
+          />
         </section>
 
         {/* The ending, and the invitation to start a new story */}
@@ -361,9 +265,6 @@ export default function Home() {
           <p className="mt-8 max-w-[30rem] text-xl leading-snug font-medium md:text-2xl">
             {closing.body}
           </p>
-          <a href={contactLink} className="btn mt-10">
-            {site.contactLabel}
-          </a>
           {/* The name rises from behind an edge as the page ends, like the hero in reverse */}
           {/* It sits above the smoke layer, so the smoke drifts behind the letters. */}
           {/* The space on top gives the letters room to bounce without being cut off. */}
@@ -379,14 +280,8 @@ export default function Home() {
               />
             </Parallax>
           </div>
-          <footer className="relative flex flex-wrap items-center justify-between gap-4 py-8 text-base">
+          <footer className="relative py-8 text-base">
             <p>© 2026 {site.name}, by i3w.ai</p>
-            <a
-              href={contactLink}
-              className="underline underline-offset-4 hover:no-underline"
-            >
-              {site.email}
-            </a>
           </footer>
         </section>
       </main>
