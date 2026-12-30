@@ -1,7 +1,8 @@
 # B2G website
 
-The B2G site for i3w.ai: a scroll-driven hero with a 3D "B2G", a Projects
-section, and a Business section that explains the two flows.
+The B2G site for i3w.ai. It reads as one story: a scroll-driven hero with a
+3D "B2G", then four chapters (a department asks, we build, people use it, we
+stay on call). The Projects sit in chapter 2 and the support flow in chapter 4.
 
 ## Run it
 

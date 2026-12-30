@@ -14,16 +14,66 @@ export const hero = {
   line: "Technology for government classrooms and field teams.",
 };
 
-export const intro =
-  "B2G is how i3w.ai works with government. We build the tools, set them up in classrooms and field offices, and stay on call when something breaks.";
+// The site reads as one story. It opens with these lines, then goes through
+// the four chapters below, and finishes with `closing`.
+export const story = {
+  opening: [
+    "A government plan is made in an office. The real work happens far away, in a village classroom or a field centre.",
+    "B2G is how i3w.ai connects the two. This is how it goes, in four chapters.",
+  ],
+  // A "trigger" is the event that starts a flow. Chapter 1 is the trigger for
+  // the whole story. Chapter 4 has its own trigger: one WhatsApp message.
+  chapters: [
+    {
+      id: "chapter-1",
+      name: "A department asks",
+      body: "Every project begins the same way. A government department comes to us with something it wants to fix.",
+      triggerLabel: "Trigger: the story starts here",
+    },
+    {
+      id: "chapter-2",
+      name: "We build and set up",
+      body: "For each need we build a tool, load it on the devices, and create logins for every centre or school. These are the four we have built so far.",
+    },
+    {
+      id: "chapter-3",
+      name: "People use it every day",
+      body: "Then it becomes part of the normal working day for teachers, children and field workers.",
+    },
+    {
+      id: "chapter-4",
+      name: "We stay on call",
+      body: "One day a headset will not start. This is what happens next. It runs on WhatsApp because every field worker already has it.",
+      triggerLabel: "Trigger: the support flow starts here",
+    },
+  ],
+  needsHeading: "What the department needs",
+  answersHeading: "What it becomes",
+} as const;
+
+// Chapter 3: three moments from an ordinary day, one for each product in use.
+export const day = [
+  {
+    time: "Morning",
+    body: "In an Anganwadi centre the children put on headsets. The teacher starts the lesson from a tablet.",
+  },
+  {
+    time: "Midday",
+    body: "In a Zilla Parishad school a class practises German with Mitthu, then takes the weekly test.",
+  },
+  {
+    time: "Afternoon",
+    body: "A field worker records a child's height and weight, and sees which children need attention.",
+  },
+];
 
 export const projects = {
-  heading: "Projects",
-  body: "Four products, built for government departments and used by teachers, children and field workers.",
+  // `need` is the request that started the project. It is shown in chapter 1.
   // `theme` picks the strip colour: theme-night, theme-sun, theme-peach or theme-white.
   items: [
     {
       name: "Anganwadi VR",
+      need: "Young children should get lessons they will remember.",
       audience: "For Anganwadi centres",
       body: "Virtual reality lessons for young children. The teacher runs the class from a tablet while the children watch in headsets.",
       points: [
@@ -35,6 +85,7 @@ export const projects = {
     },
     {
       name: "German AI",
+      need: "Students in district schools should get the chance to learn German.",
       audience: "For Zilla Parishad schools",
       body: "A German-language course for school teachers and their students, led by a friendly mascot called Mitthu.",
       points: [
@@ -46,6 +97,7 @@ export const projects = {
     },
     {
       name: "Poshan AI",
+      need: "We need to know which child is not growing well, before it is too late.",
       audience: "For nutrition programmes",
       body: "Tracks how children are growing, so field workers can spot a child who is falling behind and act early.",
       points: [
@@ -57,6 +109,7 @@ export const projects = {
     },
     {
       name: "WhatsApp Support",
+      need: "When a device stops working, the centre should not have to wait.",
       audience: "For every B2G product",
       body: "Field workers report a problem by sending a WhatsApp message. Our admin sees it as a ticket and replies on the same chat.",
       points: [
@@ -71,35 +124,7 @@ export const projects = {
 
 export const statement = ["Built for government.", "Used in the field."];
 
-// A "trigger" is the event that starts a flow. Step 1 of each flow is its trigger.
-export const business = {
-  heading: "How B2G works",
-  body: "The big picture, from the first request to daily use.",
-  triggerLabel: "Trigger: the flow starts here",
-  steps: [
-    {
-      name: "A department asks",
-      body: "A government department comes to us with a need, such as better teaching in Anganwadi centres or tracking child nutrition.",
-    },
-    {
-      name: "We build and set up",
-      body: "We build the tool, load it on the devices, and create logins for every centre or school.",
-    },
-    {
-      name: "People use it daily",
-      body: "Teachers, children and field workers use it as part of their normal working day.",
-    },
-    {
-      name: "We stay on call",
-      body: "When something breaks, one WhatsApp message reaches our support desk. That flow is next.",
-    },
-  ],
-};
-
 export const support = {
-  heading: "What happens when someone needs help",
-  body: "The support flow, step by step. It runs on WhatsApp because every field worker already has it.",
-  triggerLabel: "Trigger: the flow starts here",
   steps: [
     {
       name: "A field worker sends a WhatsApp message",
@@ -142,6 +167,8 @@ export const supportChat = {
 } as const;
 
 export const closing = {
-  heading: "Bring B2G to your department.",
-  body: "Tell us what your centres, schools or field teams need.",
+  // The last line of the story, before the invitation.
+  ending: "The ticket closes. The lesson carries on.",
+  heading: "Start the next story.",
+  body: "Tell us what your centres, schools or field teams need. That becomes chapter one.",
 };
