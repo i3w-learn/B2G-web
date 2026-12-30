@@ -3,8 +3,9 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Coloured smoke that follows the mouse across the whole site, and rises
- * from the bottom of the screen while the last section is in view.
+ * A soft white smudge that follows the mouse (or a finger on a phone) across
+ * the whole site, like a finger dragged through wet paint. Coloured smoke also
+ * rises from the bottom of the screen while the last section is in view.
  *
  * How it works, in plain words: the screen is covered by an invisible grid.
  * Every cell remembers two things: which way the "air" is moving there, and
@@ -13,8 +14,8 @@ import { useEffect, useRef } from "react";
  * the air is made to swirl like a real liquid, and everything fades a little.
  * The graphics card does this work, so it stays smooth.
  *
- * It only runs on devices with a real mouse, and it goes to sleep a few
- * seconds after the mouse stops, so it does not waste battery.
+ * It goes to sleep a few seconds after the mouse or finger stops, so it does
+ * not waste battery. Phones use a smaller grid to keep it light.
  */
 
 const CONFIG = {
@@ -23,40 +24,34 @@ const CONFIG = {
   /** Grid size for the colour. */
   dyeResolution: 512,
   /** How fast colour fades. Bigger fades sooner. */
-  densityDissipation: 2.4,
+  densityDissipation: 1.7,
   /** How fast the air calms down. */
-  velocityDissipation: 1.5,
+  velocityDissipation: 1.1,
   pressure: 0.8,
   pressureIterations: 16,
-  /** How strongly the smoke curls. */
-  curl: 24,
-  splatRadius: 0.22,
-  splatForce: 5200,
+  /** How strongly it curls. Low keeps it a smooth smear, high makes wispy smoke. */
+  curl: 3,
+  splatRadius: 0.34,
+  splatForce: 3600,
   /** The smoke is see-through. 1 would hide the page under it. */
-  opacity: 0.62,
+  opacity: 0.6,
   idleMs: 5000,
   /** The section that gets rising smoke. */
   ambientSectionId: "closing",
 };
 
 type Rgb = [number, number, number];
-const PALETTES: Record<"dark" | "light", Rgb[]> = {
-  // Blue, cyan, magenta and violet glow on the dark sections.
-  dark: [
-    [0.16, 0.4, 1.0],
-    [0.08, 0.86, 1.0],
-    [1.0, 0.22, 0.64],
-    [0.55, 0.34, 1.0],
-  ],
-  // Warm colours stay clean on the yellow and cream sections.
-  light: [
-    [1.0, 0.29, 0.17],
-    [1.0, 0.36, 0.62],
-    [1.0, 0.54, 0.12],
-    [0.93, 0.2, 0.75],
-  ],
-};
-const DARK_THEMES = new Set(["night"]);
+/** Blue, cyan, magenta and violet for the smoke that rises in the last section. */
+const AMBIENT_COLORS: Rgb[] = [
+  [0.16, 0.4, 1.0],
+  [0.08, 0.86, 1.0],
+  [1.0, 0.22, 0.64],
+  [0.55, 0.34, 1.0],
+];
+const WHITE: Rgb = [1, 1, 1];
+/** White cannot be seen on the near-white sections, so they get a soft yellow. */
+const PALE_THEMES = new Set(["cream", "white", "butter"]);
+const PALE_TRAIL: Rgb = [1.0, 0.8, 0.22];
 
 const VERTEX = `#version 300 es
 precision highp float;
@@ -215,7 +210,7 @@ type Splat = {
 };
 
 /** Sets up the simulation on a canvas. Returns null if the device cannot run it. */
-function createFluid(canvas: HTMLCanvasElement) {
+function createFluid(canvas: HTMLCanvasElement, small: boolean) {
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     premultipliedAlpha: true,
@@ -237,7 +232,9 @@ function createFluid(canvas: HTMLCanvasElement) {
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      throw new Error(gl.getShaderInfoLog(shader) ?? "Shader failed to compile");
+      throw new Error(
+        gl.getShaderInfoLog(shader) ?? "Shader failed to compile",
+      );
     }
     return shader;
   };
@@ -359,8 +356,8 @@ function createFluid(canvas: HTMLCanvasElement) {
       dispose(divergence);
       dispose(curl);
     }
-    const sim = gridSize(CONFIG.simResolution);
-    const color = gridSize(CONFIG.dyeResolution);
+    const sim = gridSize(CONFIG.simResolution * (small ? 0.75 : 1));
+    const color = gridSize(CONFIG.dyeResolution * (small ? 0.75 : 1));
     velocity = createDouble(sim.width, sim.height);
     pressure = createDouble(sim.width, sim.height);
     divergence = createTarget(sim.width, sim.height);
@@ -494,13 +491,11 @@ export default function FluidCursor() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    // Only for a real mouse, and not for people who asked for less motion.
-    const suitable =
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!suitable) return;
+    // Not for people who asked their device for less motion.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const touchDevice = window.matchMedia("(pointer: coarse)").matches;
 
-    const fluid = createFluid(canvas);
+    const fluid = createFluid(canvas, touchDevice);
     if (!fluid) return;
 
     const queue: Splat[] = [];
@@ -511,21 +506,12 @@ export default function FluidCursor() {
     let lastAmbient = 0;
     let previous: { x: number; y: number } | null = null;
 
-    const dark = () =>
-      DARK_THEMES.has(document.documentElement.dataset.theme ?? "");
-    const palette = () => PALETTES[dark() ? "dark" : "light"];
-    // The colour changes slowly, so one stroke of the mouse blends two colours.
-    const colorNow = (strength: number): Rgb => {
-      const colors = palette();
-      const position = (performance.now() / 1400) % colors.length;
-      const from = colors[Math.floor(position)];
-      const to = colors[(Math.floor(position) + 1) % colors.length];
-      const mix = position % 1;
-      return [
-        (from[0] + (to[0] - from[0]) * mix) * strength,
-        (from[1] + (to[1] - from[1]) * mix) * strength,
-        (from[2] + (to[2] - from[2]) * mix) * strength,
-      ];
+    const trailColor = (): Rgb => {
+      const theme = document.documentElement.dataset.theme ?? "";
+      const pale = PALE_THEMES.has(theme);
+      const base = pale ? PALE_TRAIL : WHITE;
+      const strength = pale ? 0.16 : theme === "night" ? 0.13 : 0.2;
+      return [base[0] * strength, base[1] * strength, base[2] * strength];
     };
 
     const ambientSection = document.getElementById(CONFIG.ambientSectionId);
@@ -544,8 +530,8 @@ export default function FluidCursor() {
         lastActivity = now;
         if (now - lastAmbient > 80) {
           lastAmbient = now;
-          const colors = PALETTES.dark;
-          const color = colors[Math.floor(Math.random() * colors.length)];
+          const color =
+            AMBIENT_COLORS[Math.floor(Math.random() * AMBIENT_COLORS.length)];
           queue.push({
             x: 0.04 + Math.random() * 0.92,
             y: Math.random() * 0.1,
@@ -578,36 +564,69 @@ export default function FluidCursor() {
       frameId = requestAnimationFrame(frame);
     };
 
-    const onPointerMove = (event: PointerEvent) => {
-      const x = event.clientX / window.innerWidth;
-      const y = 1 - event.clientY / window.innerHeight;
+    const moveTo = (clientX: number, clientY: number) => {
+      const x = clientX / window.innerWidth;
+      const y = 1 - clientY / window.innerHeight;
       if (previous) {
         const aspect = window.innerWidth / window.innerHeight;
         let dx = x - previous.x;
         let dy = y - previous.y;
+        // A fast move is filled in with extra drops, so the smear has no gaps.
+        const drops = Math.min(
+          8,
+          Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.012)),
+        );
+        const color = trailColor();
+        const stepX = dx / drops;
+        const stepY = dy / drops;
         if (aspect < 1) dx *= aspect;
         if (aspect > 1) dy /= aspect;
-        queue.push({
-          x,
-          y,
-          dx: dx * CONFIG.splatForce,
-          dy: dy * CONFIG.splatForce,
-          color: colorNow(dark() ? 0.45 : 0.26),
-          radius: 1,
-        });
+        for (let i = 1; i <= drops; i++) {
+          queue.push({
+            x: previous.x + stepX * i,
+            y: previous.y + stepY * i,
+            dx: (dx * CONFIG.splatForce) / drops,
+            dy: (dy * CONFIG.splatForce) / drops,
+            color: [color[0] / drops, color[1] / drops, color[2] / drops],
+            radius: 1,
+          });
+        }
         wake();
       }
       previous = { x, y };
     };
+    // Touch has its own listeners below, because the browser stops sending
+    // pointer events to the page once a finger starts scrolling it.
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") moveTo(event.clientX, event.clientY);
+    };
     const onPointerLeave = () => {
       previous = null;
     };
-    const onResize = () => fluid.resize();
+    const onTouchStart = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      previous = null;
+      if (touch) moveTo(touch.clientX, touch.clientY);
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (touch) moveTo(touch.clientX, touch.clientY);
+    };
+    let lastWidth = window.innerWidth;
+    const onResize = () => {
+      // On phones the address bar sliding away also counts as a resize.
+      // Starting over each time would wipe the smudge, so only width counts there.
+      if (touchDevice && window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      fluid.resize();
+    };
     const onScroll = () => {
       if (ambientActive()) wake();
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
     document.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -616,6 +635,8 @@ export default function FluidCursor() {
     return () => {
       cancelAnimationFrame(frameId);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
