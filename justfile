@@ -10,6 +10,8 @@ dev:
 build:
     npm run build
 
-# Build the site, then put it live on Firebase Hosting.
+# Build the site, then put it live on its own Firebase site, `b2g-web`.
+# The site is named here on purpose: the project's main site serves
+# infinotes.live, and this command must never publish there.
 deploy: build
-    firebase deploy --only hosting
+    firebase deploy --only hosting:b2g-web

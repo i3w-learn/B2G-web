@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "b2g-web",
     "public": "out",
     "ignore": [
       "firebase.json",
