@@ -83,7 +83,7 @@ export default function Home() {
             </header>
           }
         >
-          <h1 className="display max-w-[26ch] text-[clamp(1.9rem,3.2vw,3rem)]">
+          <h1 className="display max-w-[26ch] text-[clamp(1.9rem,3.2vw,3rem)] [@media(max-height:500px)]:max-w-none [@media(max-height:500px)]:text-2xl">
             <span className="sr-only">{site.name}. </span>
             <span className="rise">
               <span>{hero.line}</span>

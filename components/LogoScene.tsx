@@ -23,8 +23,9 @@ const LETTERS = [
   { char: "2", x: -0.03 },
   { char: "G", x: 0.82 },
 ];
-/** Width of the whole word when one letter is one unit tall. */
-const WORD_WIDTH = 2.55;
+/** Measured size of the finished word, in 3D units, before any scaling. */
+const WORD_WIDTH = 2.8;
+const WORD_HEIGHT = 1.1;
 const CAMERA_Z = 11;
 const CAMERA_FOV = 35;
 
@@ -94,10 +95,10 @@ function Letters({ progress }: Props) {
     const halfHeight =
       Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2)) * CAMERA_Z;
     const halfWidth = halfHeight * aspect;
-    const span = aspect < 1 ? 0.76 : 0.52;
+    const span = aspect < 1 ? 0.84 : 0.57;
     const scale = Math.min(
       (halfWidth * 2 * span) / WORD_WIDTH,
-      (halfHeight * 2 * 0.42) / 0.75,
+      (halfHeight * 2 * 0.36) / WORD_HEIGHT,
     );
     group.scale.setScalar(scale * (1 + p * 0.08));
     // Sit in the middle of the sky, a little above the centre of the screen.

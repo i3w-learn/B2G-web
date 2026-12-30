@@ -219,7 +219,7 @@ export default function Hero({ header, children }: Props) {
             <Cloud key={cloud.place} {...cloud} />
           ))}
 
-          <div className="hill theme-cream absolute -inset-x-[12%] bottom-0 h-[27svh]" />
+          <div className="hill theme-cream absolute -inset-x-[12%] bottom-0 h-[max(27svh,8.5rem)]" />
         </div>
 
         {header}
@@ -229,7 +229,7 @@ export default function Hero({ header, children }: Props) {
           <svg
             aria-hidden
             viewBox="0 0 16 24"
-            className="mt-4 h-6 w-4 fill-none stroke-current stroke-2"
+            className="mt-4 h-6 w-4 fill-none stroke-current stroke-2 [@media(max-height:500px)]:hidden"
           >
             <path d="M8 1v21M1.5 15.5 8 22l6.5-6.5" />
           </svg>
