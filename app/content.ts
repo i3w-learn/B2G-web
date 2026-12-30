@@ -20,7 +20,7 @@ export const intro =
 export const projects = {
   heading: "Projects",
   body: "Four products, built for government departments and used by teachers, children and field workers.",
-  // `theme` picks the card colour: theme-night, theme-sun, theme-peach or theme-white.
+  // `theme` picks the strip colour: theme-night, theme-sun, theme-peach or theme-white.
   items: [
     {
       name: "Anganwadi VR",
@@ -123,6 +123,23 @@ export const support = {
     },
   ],
 };
+
+// The example chat beside the support steps. `step` ties each message to a
+// step above, so it appears when that step is reached. The chat is made up.
+export const supportChat = {
+  title: "B2G Support",
+  caption: "Example chat",
+  messages: [
+    { step: 1, from: "worker", text: "Hello, the headset in our centre will not start." },
+    { step: 2, from: "bot", text: "Sorry to hear that. Which product is this about?" },
+    { step: 2, from: "worker", text: "Anganwadi VR" },
+    { step: 2, from: "worker", text: "The screen stays black.", photo: true },
+    { step: 3, from: "bot", text: "Thank you. Ticket TKT-0042 is created. We are on it." },
+    { step: 4, from: "note", text: "Admin marked the ticket In progress" },
+    { step: 5, from: "bot", text: "Fixed: hold the power button for 10 seconds to restart it. Reply here if it happens again.", meta: "Delivered" },
+    { step: 5, from: "note", text: "Ticket closed" },
+  ],
+} as const;
 
 export const closing = {
   heading: "Bring B2G to your department.",

@@ -168,6 +168,23 @@ body {
   background: var(--bg);
 }
 
+/*
+ * Project strips. --strip-bar is the height of a strip's title bar. On wide
+ * screens strip number --i sticks that many bars below the top of the screen,
+ * so every earlier title bar stays visible above it, and each strip is just
+ * tall enough to fill the rest of the screen.
+ */
+.project-strip {
+  --strip-bar: 4.5rem;
+}
+@media (min-width: 768px) {
+  .project-strip {
+    --strip-bar: 5.5rem;
+    top: calc(var(--i) * var(--strip-bar));
+    min-height: calc(100svh - 3 * var(--strip-bar));
+  }
+}
+
 /* ---------- Hero sky ---------- */
 
 .sky-day {

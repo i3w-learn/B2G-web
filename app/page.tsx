@@ -1,6 +1,10 @@
+import type { CSSProperties } from "react";
 import Hero from "@/components/Hero";
 import Parallax from "@/components/Parallax";
+import ScrollText from "@/components/ScrollText";
+import SequenceReveal from "@/components/SequenceReveal";
 import SmoothScroll from "@/components/SmoothScroll";
+import SupportChat from "@/components/SupportChat";
 import {
   business,
   closing,
@@ -10,29 +14,61 @@ import {
   site,
   statement,
   support,
+  supportChat,
 } from "./content";
 
 const contactLink = `mailto:${site.email}`;
 
 type Project = (typeof projects.items)[number];
 
-function ProjectCard({ project }: { project: Project }) {
+/**
+ * One project as a full-width strip. On wide screens each strip sticks near
+ * the top of the screen and the next one slides up over it, so the title bars
+ * pile up like the tabs of folders.
+ */
+function ProjectStrip({ project, index }: { project: Project; index: number }) {
   return (
-    <article className={`${project.theme} rounded-[2rem] p-8 md:p-12`}>
-      <p className="text-lg font-semibold">{project.audience}</p>
-      <h3 className="display mt-20 text-[clamp(3rem,5.4vw,5.75rem)] md:mt-28">
-        {project.name}
-      </h3>
-      <p className="mt-5 max-w-[32rem] text-lg leading-relaxed">
-        {project.body}
-      </p>
-      <ul className="mt-8 border-t-2 border-fg/20">
-        {project.points.map((point) => (
-          <li key={point} className="border-b-2 border-fg/20 py-3 font-medium">
-            {point}
-          </li>
-        ))}
-      </ul>
+    <article
+      className={`project-strip ${project.theme} rounded-t-[2rem] md:sticky md:rounded-t-[2.5rem]`}
+      style={{ "--i": index } as CSSProperties}
+    >
+      {/* Extra room on the right keeps the label clear of the fixed button. */}
+      <header className="flex h-[var(--strip-bar)] items-center justify-between gap-6 px-5 md:pr-52 md:pl-10">
+        <h3 className="display text-[clamp(2.25rem,4.6vw,4rem)] whitespace-nowrap">
+          {project.name}
+        </h3>
+        <p className="hidden text-lg font-semibold sm:block">
+          {project.audience}
+        </p>
+      </header>
+      <div className="overflow-x-clip border-t-2 border-fg/20">
+        {/* The details slide in from the right as the strip arrives. */}
+        <Parallax
+          desktopOnly
+          from={{ x: 220 }}
+          to={{ x: 0 }}
+          start="top 95%"
+          end="top 35%"
+          className="grid gap-8 px-5 pt-8 pb-12 md:grid-cols-[6fr_5fr] md:gap-16 md:px-10 md:pt-14 md:pb-16"
+        >
+          <div>
+            <p className="font-semibold sm:hidden">{project.audience}</p>
+            <p className="mt-3 max-w-[20ch] text-[clamp(1.6rem,3.3vw,3.25rem)] leading-[1.12] font-semibold sm:mt-0">
+              {project.body}
+            </p>
+          </div>
+          <ul className="self-start border-t-2 border-fg/20 text-lg md:text-xl">
+            {project.points.map((point) => (
+              <li
+                key={point}
+                className="border-b-2 border-fg/20 py-3.5 font-medium md:py-5"
+              >
+                {point}
+              </li>
+            ))}
+          </ul>
+        </Parallax>
+      </div>
     </article>
   );
 }
@@ -46,10 +82,6 @@ function TriggerLabel({ children }: { children: string }) {
 }
 
 export default function Home() {
-  // Two columns that scroll at different speeds on wide screens.
-  const leftColumn = projects.items.filter((_, i) => i % 2 === 0);
-  const rightColumn = projects.items.filter((_, i) => i % 2 === 1);
-
   return (
     <>
       <SmoothScroll />
@@ -91,23 +123,24 @@ export default function Home() {
           </h1>
         </Hero>
 
-        {/* What B2G is, in one breath */}
+        {/* What B2G is. The words light up one by one as you scroll. */}
         <section
           data-section-theme="cream"
           className="theme-cream px-5 pt-20 pb-28 md:px-10 md:pt-28 md:pb-40"
         >
-          <p className="mx-auto max-w-[24ch] text-center text-[clamp(1.75rem,3.6vw,3.5rem)] leading-[1.15] font-semibold">
-            {intro}
-          </p>
+          <ScrollText
+            text={intro}
+            className="mx-auto max-w-[24ch] text-center text-[clamp(1.75rem,3.6vw,3.5rem)] leading-[1.15] font-semibold"
+          />
         </section>
 
-        {/* Projects */}
+        {/* Projects: full-width strips that pile up as you scroll */}
         <section
           id="projects"
           data-section-theme="cream"
-          className="theme-cream px-5 pb-[calc(8vw+6rem)] md:px-10 md:pb-[calc(8vw+10rem)]"
+          className="theme-cream pb-[calc(8vw+2rem)]"
         >
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-6 px-5 pb-12 md:flex-row md:items-end md:justify-between md:px-10 md:pb-20">
             <h2 className="display text-[clamp(3.5rem,10vw,10rem)]">
               {projects.heading}
             </h2>
@@ -115,27 +148,10 @@ export default function Home() {
               {projects.body}
             </p>
           </div>
-          <div className="mt-12 grid gap-6 md:mt-20 md:grid-cols-2 md:gap-8">
-            <Parallax
-              desktopOnly
-              from={{ y: 30 }}
-              to={{ y: -30 }}
-              className="flex flex-col gap-6 md:gap-8"
-            >
-              {leftColumn.map((project) => (
-                <ProjectCard key={project.name} project={project} />
-              ))}
-            </Parallax>
-            <Parallax
-              desktopOnly
-              from={{ y: 190 }}
-              to={{ y: -70 }}
-              className="flex flex-col gap-6 md:gap-8"
-            >
-              {rightColumn.map((project) => (
-                <ProjectCard key={project.name} project={project} />
-              ))}
-            </Parallax>
+          <div>
+            {projects.items.map((project, i) => (
+              <ProjectStrip key={project.name} project={project} index={i} />
+            ))}
           </div>
         </section>
 
@@ -175,65 +191,95 @@ export default function Home() {
           <p className="mt-6 max-w-[30rem] text-xl leading-snug font-medium md:text-2xl">
             {business.body}
           </p>
-          <ol className="mt-16 grid gap-12 md:mt-24 md:grid-cols-4 md:gap-8">
+          <SequenceReveal
+            mode="row"
+            className="mt-16 grid gap-12 md:mt-24 md:grid-cols-4 md:gap-8"
+          >
             {business.steps.map((step, i) => (
-              <li key={step.name} className="border-t-2 border-fg/25 pt-6">
-                <Parallax
-                  desktopOnly
-                  from={{ y: 36 }}
-                  to={{ y: -36 }}
-                  className="display text-[clamp(5rem,9vw,9rem)] text-accent"
-                >
-                  {i + 1}
-                </Parallax>
-                <div className="mt-4">
-                  {i === 0 && <TriggerLabel>{business.triggerLabel}</TriggerLabel>}
-                  <h3 className="display text-4xl md:text-[2.75rem]">
-                    {step.name}
-                  </h3>
-                  <p className="mt-4 text-lg leading-relaxed">{step.body}</p>
+              <li
+                key={step.name}
+                data-step
+                className="relative border-t-2 border-fg/25 pt-6"
+              >
+                <span
+                  data-step-bar
+                  className="absolute inset-x-0 -top-0.5 h-0.5 origin-left bg-accent"
+                />
+                <div data-step-body>
+                  <Parallax
+                    desktopOnly
+                    from={{ y: 36 }}
+                    to={{ y: -36 }}
+                    className="display text-[clamp(5rem,9vw,9rem)] text-accent"
+                  >
+                    {i + 1}
+                  </Parallax>
+                  <div className="mt-4">
+                    {i === 0 && (
+                      <TriggerLabel>{business.triggerLabel}</TriggerLabel>
+                    )}
+                    <h3 className="display text-4xl md:text-[2.75rem]">
+                      {step.name}
+                    </h3>
+                    <p className="mt-4 text-lg leading-relaxed">{step.body}</p>
+                  </div>
                 </div>
               </li>
             ))}
-          </ol>
+          </SequenceReveal>
         </section>
 
-        {/* Business: the support flow, with the heading held in place beside it */}
+        {/* Business: the support flow, with an example chat that fills in beside it */}
         <section
           id="support"
           data-section-theme="butter"
           className="hill-top theme-butter px-5 pt-16 pb-[calc(8vw+7rem)] md:px-10 md:pt-24 md:pb-[calc(8vw+11rem)]"
         >
-          <div className="grid gap-14 md:grid-cols-[5fr_6fr] md:gap-16">
-            <div className="md:sticky md:top-28 md:self-start">
-              <h2 className="display text-[clamp(2.75rem,6vw,6.25rem)]">
-                {support.heading}
-              </h2>
-              <p className="mt-6 max-w-[28rem] text-xl leading-snug font-medium">
-                {support.body}
-              </p>
+          <h2 className="display max-w-[16ch] text-[clamp(2.75rem,6.6vw,7rem)]">
+            {support.heading}
+          </h2>
+          <p className="mt-6 max-w-[30rem] text-xl leading-snug font-medium md:text-2xl">
+            {support.body}
+          </p>
+          <div className="mt-14 grid gap-14 md:mt-24 md:grid-cols-[4fr_6fr] md:gap-16">
+            <div className="md:sticky md:top-24 md:self-start">
+              <SupportChat
+                title={supportChat.title}
+                caption={supportChat.caption}
+                messages={supportChat.messages}
+              />
             </div>
-            <ol>
+            <SequenceReveal mode="column">
               {support.steps.map((step, i) => (
                 <li
                   key={step.name}
-                  className="flex gap-6 border-t-2 border-fg py-8 md:gap-10 md:py-10"
+                  id={`support-step-${i + 1}`}
+                  data-step
+                  className="relative border-t-2 border-fg/20 py-8 md:py-14"
                 >
-                  <span className="display w-[1.2ch] shrink-0 text-6xl text-accent md:text-7xl">
-                    {i + 1}
-                  </span>
-                  <div>
-                    {i === 0 && <TriggerLabel>{support.triggerLabel}</TriggerLabel>}
-                    <h3 className="text-2xl leading-tight font-bold md:text-3xl">
-                      {step.name}
-                    </h3>
-                    <p className="mt-3 max-w-[32rem] text-lg leading-relaxed">
-                      {step.body}
-                    </p>
+                  <span
+                    data-step-bar
+                    className="absolute inset-x-0 -top-0.5 h-0.5 origin-left bg-fg"
+                  />
+                  <div data-step-body className="flex gap-6 md:gap-10">
+                    <span className="display w-[1.2ch] shrink-0 text-6xl text-accent md:text-7xl">
+                      {i + 1}
+                    </span>
+                    <div>
+                      {i === 0 && (
+                        <TriggerLabel>{support.triggerLabel}</TriggerLabel>
+                      )}
+                      <h3 className="text-2xl leading-tight font-bold md:text-3xl">
+                        {step.name}
+                      </h3>
+                      <p className="mt-3 max-w-[32rem] text-lg leading-relaxed">
+                        {step.body}
+                      </p>
+                    </div>
                   </div>
                 </li>
               ))}
-            </ol>
+            </SequenceReveal>
           </div>
         </section>
 
@@ -253,7 +299,11 @@ export default function Home() {
           </a>
           {/* The name rises from behind an edge as the page ends, like the hero in reverse */}
           <div className="mt-16 overflow-hidden">
-            <Parallax from={{ yPercent: 45 }} to={{ yPercent: 0 }} end="bottom bottom">
+            <Parallax
+              from={{ yPercent: 45 }}
+              to={{ yPercent: 0 }}
+              end="bottom bottom"
+            >
               <p
                 aria-hidden
                 className="display text-center text-[62vw] leading-[0.8] text-accent md:text-[44vw]"
