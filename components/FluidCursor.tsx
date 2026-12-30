@@ -34,7 +34,7 @@ const CONFIG = {
   splatRadius: 0.34,
   splatForce: 3600,
   /** The smoke is see-through. 1 would hide the page under it. */
-  opacity: 0.6,
+  opacity: 0.4,
   idleMs: 5000,
   /** The section that gets rising smoke. */
   ambientSectionId: "closing",
