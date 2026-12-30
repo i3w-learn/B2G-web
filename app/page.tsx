@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react";
+import FluidCursor from "@/components/FluidCursor";
 import Hero from "@/components/Hero";
 import Parallax from "@/components/Parallax";
 import ScrollText from "@/components/ScrollText";
 import SequenceReveal from "@/components/SequenceReveal";
 import SmoothScroll from "@/components/SmoothScroll";
+import SpringyWord from "@/components/SpringyWord";
 import SupportChat from "@/components/SupportChat";
 import {
   business,
@@ -85,6 +87,7 @@ export default function Home() {
   return (
     <>
       <SmoothScroll />
+      <FluidCursor />
 
       {/* On phones this button scrolls away with the hero, so it never covers text. */}
       <a
@@ -285,6 +288,7 @@ export default function Home() {
 
         {/* Closing */}
         <section
+          id="closing"
           data-section-theme="night"
           className="hill-top theme-night overflow-x-clip px-5 pt-16 md:px-10 md:pt-24"
         >
@@ -298,18 +302,18 @@ export default function Home() {
             {site.contactLabel}
           </a>
           {/* The name rises from behind an edge as the page ends, like the hero in reverse */}
-          <div className="mt-16 overflow-hidden">
+          {/* It sits above the smoke layer, so the smoke drifts behind the letters. */}
+          {/* The space on top gives the letters room to bounce without being cut off. */}
+          <div className="relative z-50 mt-4 overflow-hidden pt-[7vw]">
             <Parallax
               from={{ yPercent: 45 }}
               to={{ yPercent: 0 }}
               end="bottom bottom"
             >
-              <p
-                aria-hidden
+              <SpringyWord
+                text={site.name}
                 className="display text-center text-[62vw] leading-[0.8] text-accent md:text-[44vw]"
-              >
-                {site.name}
-              </p>
+              />
             </Parallax>
           </div>
           <footer className="relative flex flex-wrap items-center justify-between gap-4 py-8 text-base">
