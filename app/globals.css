@@ -1,0 +1,240 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/*
+ * The theme colours are registered as real colours (not plain text), which
+ * lets the browser fade the menu and the fixed button from one set to the next.
+ */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffd540;
+}
+@property --fg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #17153f;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e8431f;
+}
+
+:root {
+  --sun: #ffd540;
+  --butter: #fff1b8;
+  --cream: #f8f5ee;
+  --navy: #17153f;
+  --coral: #e8431f;
+  --peach: #ffb59e;
+
+  transition:
+    --bg 0.5s ease,
+    --fg 0.5s ease,
+    --accent 0.5s ease;
+}
+
+/*
+ * Each theme is used two ways:
+ * - as a class on a section, to colour that section;
+ * - as data-theme on <html> (set by components/SmoothScroll.tsx while you
+ *   scroll), to colour the menu and the fixed button that sit on top.
+ */
+:root,
+:root[data-theme="sun"],
+.theme-sun {
+  --bg: var(--sun);
+  --fg: var(--navy);
+  --accent: var(--coral);
+}
+:root[data-theme="night"],
+.theme-night {
+  --bg: var(--navy);
+  --fg: var(--cream);
+  --accent: var(--sun);
+}
+:root[data-theme="cream"],
+.theme-cream {
+  --bg: var(--cream);
+  --fg: var(--navy);
+  --accent: var(--coral);
+}
+:root[data-theme="butter"],
+.theme-butter {
+  --bg: var(--butter);
+  --fg: var(--navy);
+  --accent: var(--coral);
+}
+
+.theme-peach {
+  --bg: var(--peach);
+  --fg: var(--navy);
+  --accent: var(--navy);
+}
+.theme-white {
+  --bg: #ffffff;
+  --fg: var(--navy);
+  --accent: var(--coral);
+}
+
+[class*="theme-"] {
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-accent: var(--accent);
+  --color-sun: var(--sun);
+  --color-butter: var(--butter);
+  --color-cream: var(--cream);
+  --color-navy: var(--navy);
+  --color-coral: var(--coral);
+  --color-peach: var(--peach);
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--cream);
+  color: var(--navy);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--navy);
+  color: var(--sun);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Big headline type: the narrowest, heaviest cut of the typeface. */
+.display {
+  font-variation-settings: "wdth" 75;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: 0;
+}
+
+/* Buttons flip their colours on hover, so they stay readable on every theme. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--fg);
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 0.85rem 1.6rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.btn:hover {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/*
+ * The curved "horizon" from the hero, reused as the top edge of a section.
+ * The section before it needs extra bottom padding so nothing hides under it.
+ */
+.hill {
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.hill-top {
+  position: relative;
+}
+.hill-top::before {
+  content: "";
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: calc(100% - 1px);
+  height: 8vw;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--bg);
+}
+
+/* ---------- Hero sky ---------- */
+
+.sky-day {
+  background: linear-gradient(#ffc928, #ffe98f 62%, #fff3c4);
+}
+.sky-dusk {
+  background: linear-gradient(#6a56a6, #c57f9c 55%, #f6a98b);
+}
+.sky-night {
+  background: linear-gradient(#0a0a26, #1b1b52 70%, #2a2a6e);
+}
+
+/* Soft rings around the logo, like the glow around a low sun. */
+.halo {
+  background: radial-gradient(
+    circle closest-side,
+    rgb(255 255 255 / 0.5) 0 34%,
+    rgb(255 255 255 / 0.3) 34% 67%,
+    rgb(255 255 255 / 0.16) 67% 100%,
+    transparent 100%
+  );
+}
+.rays {
+  background: repeating-conic-gradient(
+    rgb(255 255 255 / 0.3) 0 5deg,
+    transparent 5deg 30deg
+  );
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent 22%,
+    #000 40%,
+    transparent 100%
+  );
+}
+
+/* Layers that follow the mouse. Each layer sets its own --depth in pixels. */
+.float {
+  translate: calc(var(--mx, 0) * var(--depth, 0px))
+    calc(var(--my, 0) * var(--depth, 0px));
+  transition: translate 0.4s ease-out;
+}
+
+/* The one page-load moment: the hero line slides up from behind a mask. */
+.rise {
+  display: block;
+  overflow: hidden;
+  padding: 0.1em 0 0.14em;
+  margin: -0.1em 0 -0.14em;
+}
+.rise > span {
+  display: block;
+  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+}
+@keyframes rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+  .float {
+    translate: none;
+  }
+  .rise > span {
+    animation: none;
+  }
+}
